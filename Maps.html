@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyek 2 — Aplikasi Navigasi Multi Tujuan</title>
+
+  <!-- Font Inter & Space Grotesk untuk tampilan Neo-Brutalist yang bersih -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet.js CSS & JS untuk peta interaktif OpenStreetMap -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    /* Gaya Dasar Neo-Brutalist */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #fffdf5;
+      color: #111111;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .brutal-card {
+      background-color: #ffffff;
+      border: 2px solid #111111;
+      box-shadow: 4px 4px 0px #111111;
+      border-radius: 8px;
+    }
+
+    .brutal-btn {
+      border: 2px solid #111111;
+      box-shadow: 3px 3px 0px #111111;
+      border-radius: 6px;
+      font-weight: 700;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      cursor: pointer;
+    }
+
+    .brutal-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #111111;
+    }
+
+    .brutal-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+
+    .brutal-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: 2px 2px 0px #555555;
+    }
+
+    /* Styling Marker Node Custom di Peta Leaflet */
+    .node-marker-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+    }
+
+    .node-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      border: 2.5px solid #111111;
+      box-shadow: 2px 2px 0px #111111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: #111111;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .node-circle:hover {
+      transform: scale(1.15);
+    }
+
+    .node-circle.pickup {
+      background-color: #facc15; /* Kuning untuk Titik Jemput */
+      color: #111111;
+      width: 32px;
+      height: 32px;
+      font-size: 13px;
+    }
+
+    .node-circle.dropoff {
+      background-color: #ec4899; /* Pink untuk Titik Antar */
+      color: #ffffff;
+      width: 32px;
+      height: 32px;
+      font-size: 13px;
+    }
+
+    .node-label {
+      margin-top: 3px;
+      background-color: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #111111;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #111111;
+      white-space: nowrap;
+      box-shadow: 1px 1px 0px #111111;
+      pointer-events: none;
+    }
+
+    /* Label Bobot Jarak di Tengah Garis (Edge) */
+    .edge-weight-label {
+      background-color: #ffffff;
+      border: 1.5px solid #4b5563;
+      border-radius: 4px;
+      padding: 0px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #374151;
+      white-space: nowrap;
+      text-align: center;
+      box-shadow: 1px 1px 0px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Menjaga kontrol Leaflet tetap rapi */
+    .leaflet-container {
+      font-family: 'Inter', sans-serif;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5 md:p-6">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="max-w-7xl mx-auto mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <span class="inline-block bg-[#facc15] border-2 border-[#111] shadow-[2px_2px_0_#111] px-2.5 py-0.5 text-xs font-extrabold rounded mb-2">
+        Struktur Data dan Analisa Algoritma (EC234303)
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#111]">
+        Proyek 2 — Aplikasi Navigasi Multi Tujuan
+      </h1>
+      <p class="text-sm text-gray-700 mt-0.5">
+        Satu titik jemput, beberapa titik antar. Bandingkan rute <strong>Sesuai Urutan</strong> vs <strong>Otomatis (Greedy Algorithm)</strong>.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2 self-start sm:self-center">
+      <button id="btnInfoModal" class="brutal-btn bg-white hover:bg-[#fef08a] px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+        <span>📘</span> Info Kode &amp; Algoritma
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== KONTEN UTAMA (2 KOLOM) ==================== -->
+  <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- KOLOM KIRI (~65% -> 8 dari 12 kolom): PETA INTERAKTIF -->
+    <section class="lg:col-span-8 brutal-card overflow-hidden relative">
+      <!-- Bar Atas Peta -->
+      <div class="bg-[#fffdf5] border-b-2 border-[#111] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-[#facc15] border-2 border-[#111] inline-flex items-center justify-center text-[9px] font-bold">J</span>
+            Titik Jemput
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-[#ec4899] border-2 border-[#111] text-white inline-flex items-center justify-center text-[9px] font-bold">1</span>
+            Titik Antar
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-white border-2 border-[#111] inline-block"></span>
+            Lokasi (14 Node)
+          </span>
+        </div>
+        <span class="text-gray-600">Area: Surabaya Timur / ITS</span>
+      </div>
+
+      <!-- Kontainer Peta Leaflet -->
+      <div id="map" class="w-full h-[460px] sm:h-[560px] lg:h-[620px]"></div>
+
+      <!-- Legenda Rute (Muncul saat rute dijalankan) -->
+      <div id="mapLegend" class="hidden absolute bottom-4 left-4 z-[400] bg-white border-2 border-[#111] shadow-[3px_3px_0_#111] rounded-md px-3 py-2 text-xs space-y-1">
+        <div class="font-bold border-b border-gray-300 pb-1 mb-1">Legenda Rute</div>
+        <div id="legendSequential" class="hidden flex items-center gap-2">
+          <span class="w-6 h-1.5 bg-[#2563eb] inline-block rounded"></span>
+          <span>Sesuai Urutan</span>
+        </div>
+        <div id="legendGreedy" class="hidden flex items-center gap-2">
+          <span class="w-6 h-1.5 bg-[#059669] inline-block rounded border-b-2 border-dashed border-white"></span>
+          <span>Otomatis (Greedy)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- KOLOM KANAN (~35% -> 4 dari 12 kolom): KONTROL & HASIL -->
+    <aside class="lg:col-span-4 space-y-5">
+
+      <!-- PANEL KONTROL: COBA SENDIRI -->
+      <div class="brutal-card p-4 sm:p-5">
+        <h2 class="text-lg font-bold mb-3">Coba Sendiri</h2>
+
+        <!-- Instruksi Singkat -->
+        <ol class="space-y-2 text-xs sm:text-sm text-gray-800 mb-4">
+          <li class="flex items-start gap-2.5">
+            <span class="shrink-0 w-5 h-5 bg-[#facc15] border-2 border-[#111] rounded text-xs font-extrabold flex items-center justify-center mt-0.5">1</span>
+            <span>Klik <strong>1 tempat</strong> di peta sebagai <strong>Titik Jemput</strong>.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="shrink-0 w-5 h-5 bg-[#facc15] border-2 border-[#111] rounded text-xs font-extrabold flex items-center justify-center mt-0.5">2</span>
+            <span>Klik minimal <strong>2 tempat lain</strong> sebagai <strong>Titik Antar</strong>. Klik ulang untuk membatalkan.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="shrink-0 w-5 h-5 bg-[#facc15] border-2 border-[#111] rounded text-xs font-extrabold flex items-center justify-center mt-0.5">3</span>
+            <span>Jalankan rute <strong>Sesuai Urutan</strong>, <strong>Otomatis (Greedy)</strong>, atau <strong>Bandingkan</strong> keduanya.</span>
+          </li>
+        </ol>
+
+        <!-- Status Bar -->
+        <div id="statusBar" class="bg-gray-100 border-2 border-[#111] rounded-md px-3 py-2.5 text-xs sm:text-sm font-semibold mb-4">
+          Belum ada titik dipilih. Silakan klik Titik Jemput di peta.
+        </div>
+
+        <!-- Tombol Aksi -->
+        <div class="space-y-2.5">
+          <button id="btnSequential" disabled class="brutal-btn w-full bg-[#facc15] text-[#111] py-2.5 px-4 text-sm">
+            Sesuai Urutan
+          </button>
+
+          <button id="btnGreedy" disabled class="brutal-btn w-full bg-white text-[#111] py-2.5 px-4 text-sm">
+            Otomatis (Greedy Algorithm)
+          </button>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btnCompare" disabled class="brutal-btn bg-[#e0f2fe] text-[#111] py-2 px-3 text-sm">
+              Bandingkan
+            </button>
+            <button id="btnReset" class="brutal-btn bg-white hover:bg-red-50 text-[#111] py-2 px-3 text-sm">
+              Ulang
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL HASIL RUTE (Muncul setelah rute dijalankan) -->
+      <div id="resultPanel" class="hidden brutal-card p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-lg font-bold">Hasil Rute</h2>
+          <span id="resultModeBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded border-2 border-[#111] bg-[#facc15]">
+            Mode
+          </span>
+        </div>
+
+        <!-- Konten hasil dinamis (Single Mode atau Compare Mode) -->
+        <div id="resultContent" class="space-y-4 text-sm"></div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- ==================== MODAL INFO KODE & ALGORITMA ==================== -->
+  <div id="infoModal" class="hidden fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4">
+    <div class="brutal-card max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 relative">
+      <div class="flex items-center justify-between border-b-2 border-[#111] pb-3 mb-4">
+        <h2 class="text-xl font-bold">📘 Ringkasan Struktur Data &amp; Algoritma</h2>
+        <button id="btnCloseModal" class="brutal-btn bg-[#facc15] px-2.5 py-1 text-xs">Tutup ✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm text-gray-800 leading-relaxed">
+        <div class="bg-[#fffdf5] border-2 border-[#111] rounded-md p-3.5">
+          <h3 class="font-bold text-base mb-1">1. Weighted Undirected Graph (Adjacency List)</h3>
+          <p>
+            Peta Surabaya Timur direpresentasikan sebagai <strong>Graph berbobot tak berarah</strong> dengan <strong>14 Node</strong> (lokasi) dan <strong>21 Edge</strong> (ruas jalan dalam km). Disimpan dalam bentuk <em>Adjacency List</em> agar pencarian tetangga setiap node cepat dan hemat memori.
+          </p>
+        </div>
+
+        <div class="bg-[#eff6ff] border-2 border-[#111] rounded-md p-3.5">
+          <h3 class="font-bold text-base mb-1">2. Algoritma Dijkstra — <code>dijkstra(startId, endId)</code></h3>
+          <p>
+            Digunakan untuk mencari <strong>jalur terpendek (shortest path)</strong> dan jarak minimum antar dua node mana pun pada graph. Setiap perpindahan dari satu titik ke titik berikutnya selalu melewati rute jalan paling pendek hasil perhitungan Dijkstra.
+          </p>
+        </div>
+
+        <div class="bg-[#ecfdf5] border-2 border-[#111] rounded-md p-3.5">
+          <h3 class="font-bold text-base mb-1">3. Greedy Algorithm (Nearest Neighbor)</h3>
+          <p>
+            Pada mode <strong>Otomatis</strong>, urutan klik pengguna diabaikan. Mulai dari <strong>Titik Jemput</strong>, algoritma menghitung jarak Dijkstra ke semua titik antar yang belum dikunjungi, lalu <strong>selalu memilih titik paling dekat</strong> sebagai tujuan berikutnya. Proses diulang hingga semua titik antar terkunjungi.
+          </p>
+        </div>
+
+        <div class="text-xs text-gray-600 pt-1">
+          <strong>Stack:</strong> HTML5, Tailwind CSS, Vanilla JavaScript (tanpa framework berat), dan Leaflet.js + OpenStreetMap.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT (LOGIKA GRAPH, DIJKSTRA, GREEDY & PETA) ==================== -->
+  <script>
+    // =========================================================================
+    // 1. DATA GRAPH (14 NODE & 21 EDGE AREA SURABAYA TIMUR / ITS)
+    // =========================================================================
+    const NODES = [
+      { id: 'unair_c',   name: 'Kampus C Unair',   lat: -7.2672, lng: 112.7845 },
+      { id: 'rs_unair',  name: 'RS Unair',         lat: -7.2705, lng: 112.7830 },
+      { id: 'galaxy',    name: 'Galaxy Mall',      lat: -7.2756, lng: 112.7808 },
+      { id: 'asrama_hj', name: 'Asrama Haji',      lat: -7.2829, lng: 112.7785 },
+      { id: 'bundaran',  name: 'Bundaran ITS',     lat: -7.2775, lng: 112.7892 },
+      { id: 'pens',      name: 'PENS',             lat: -7.2764, lng: 112.7949 },
+      { id: 'pakuwon',   name: 'Pakuwon City',     lat: -7.2755, lng: 112.8058 },
+      { id: 'manarul',   name: 'Masjid Manarul',   lat: -7.2816, lng: 112.7924 },
+      { id: 'perpus',    name: 'Perpustakaan ITS', lat: -7.2812, lng: 112.7958 },
+      { id: 'tower2',    name: 'Tower 2 ITS',      lat: -7.2855, lng: 112.7945 },
+      { id: 'asrama_its',name: 'Asrama ITS',       lat: -7.2886, lng: 112.7893 },
+      { id: 'hangtuah',  name: 'Hang Tuah',        lat: -7.2923, lng: 112.7920 },
+      { id: 'keputih',   name: 'Pasar Keputih',    lat: -7.2889, lng: 112.7995 },
+      { id: 'terminal',  name: 'Term. Keputih',    lat: -7.2948, lng: 112.8022 }
+    ];
+
+    const EDGES = [
+      { from: 'unair_c',    to: 'rs_unair',   weight: 0.6 },
+      { from: 'rs_unair',   to: 'galaxy',     weight: 1.2 },
+      { from: 'galaxy',     to: 'asrama_hj',  weight: 1.4 },
+      { from: 'galaxy',     to: 'bundaran',   weight: 1.5 },
+      { from: 'asrama_hj',  to: 'bundaran',   weight: 1.8 },
+      { from: 'bundaran',   to: 'pens',       weight: 1.0 },
+      { from: 'bundaran',   to: 'manarul',    weight: 0.9 },
+      { from: 'pens',       to: 'pakuwon',    weight: 1.6 },
+      { from: 'pens',       to: 'perpus',     weight: 0.9 },
+      { from: 'manarul',    to: 'perpus',     weight: 0.5 },
+      { from: 'manarul',    to: 'tower2',     weight: 0.7 },
+      { from: 'manarul',    to: 'asrama_its', weight: 1.1 },
+      { from: 'perpus',     to: 'tower2',     weight: 0.6 },
+      { from: 'perpus',     to: 'keputih',    weight: 1.3 },
+      { from: 'pakuwon',    to: 'keputih',    weight: 2.1 },
+      { from: 'tower2',     to: 'asrama_its', weight: 0.8 },
+      { from: 'tower2',     to: 'hangtuah',   weight: 1.0 },
+      { from: 'tower2',     to: 'keputih',    weight: 0.9 },
+      { from: 'asrama_its', to: 'hangtuah',   weight: 0.8 },
+      { from: 'hangtuah',   to: 'keputih',    weight: 0.9 },
+      { from: 'keputih',    to: 'terminal',   weight: 0.8 }
+    ];
+
+    // Map cepat untuk mengakses objek node berdasarkan ID
+    const nodeMap = {};
+    NODES.forEach(n => nodeMap[n.id] = n);
+
+    // Membangun Adjacency List untuk Undirected Weighted Graph
+    const adjacencyList = {};
+    NODES.forEach(n => adjacencyList[n.id] = []);
+    EDGES.forEach(edge => {
+      adjacencyList[edge.from].push({ to: edge.to, weight: edge.weight });
+      adjacencyList[edge.to].push({ to: edge.from, weight: edge.weight });
+    });
+
+    // =========================================================================
+    // 2. ALGORITMA DIJKSTRA & GREEDY
+    // =========================================================================
+
+    /**
+     * Algoritma Dijkstra: mencari jalur terpendek dan jarak minimum dari startId ke endId.
+     * Mengembalikan objek { distance: number, path: string[] }
+     */
+    function dijkstra(startId, endId) {
+      const distances = {};
+      const previous = {};
+      const unvisited = new Set();
+
+      // Inisialisasi jarak semua node ke Infinity, kecuali startId = 0
+      NODES.forEach(node => {
+        distances[node.id] = Infinity;
+        previous[node.id] = null;
+        unvisited.add(node.id);
+      });
+      distances[startId] = 0;
+
+      while (unvisited.size > 0) {
+        // Pilih node yang belum dikunjungi dengan jarak terkecil
+        let currentId = null;
+        let minDist = Infinity;
+        unvisited.forEach(id => {
+          if (distances[id] < minDist) {
+            minDist = distances[id];
+            currentId = id;
+          }
+        });
+
+        // Berhenti jika tidak ada node terjangkau atau sudah sampai tujuan
+        if (currentId === null || currentId === endId) break;
+        unvisited.delete(currentId);
+
+        // Relaksasi semua tetangga dari currentId
+        for (const neighbor of adjacencyList[currentId]) {
+          if (!unvisited.has(neighbor.to)) continue;
+          const altDist = distances[currentId] + neighbor.weight;
+          if (altDist < distances[neighbor.to]) {
+            distances[neighbor.to] = altDist;
+            previous[neighbor.to] = currentId;
+          }
+        }
+      }
+
+      // Rekonstruksi jalur (path) dari endId mundur ke startId
+      const path = [];
+      let curr = endId;
+      while (curr !== null) {
+        path.unshift(curr);
+        curr = previous[curr];
+      }
+
+      return {
+        distance: Number(distances[endId].toFixed(2)),
+        path: path
+      };
+    }
+
+    /**
+     * Mode 1: Sesuai Urutan (mengikuti urutan titik antar yang diklik pengguna)
+     */
+    function calculateSequentialRoute(pickupId, dropoffIds) {
+      const visitOrder = [pickupId, ...dropoffIds];
+      const segments = [];
+      let totalDistance = 0;
+
+      for (let i = 0; i < visitOrder.length - 1; i++) {
+        const fromId = visitOrder[i];
+        const toId = visitOrder[i + 1];
+        const result = dijkstra(fromId, toId);
+
+        segments.push({
+          from: fromId,
+          to: toId,
+          path: result.path,
+          distance: result.distance
+        });
+        totalDistance += result.distance;
+      }
+
+      return {
+        visitOrder,
+        segments,
+        totalDistance: Number(totalDistance.toFixed(2))
+      };
+    }
+
+    /**
+     * Mode 2: Otomatis (Greedy Algorithm - Nearest Neighbor)
+     * Dari posisi saat ini, selalu pilih titik antar belum dikunjungi yang paling dekat.
+     */
+    function calculateGreedyRoute(pickupId, dropoffIds) {
+      const remaining = [...dropoffIds];
+      const visitOrder = [pickupId];
+      const segments = [];
+      let currentId = pickupId;
+      let totalDistance = 0;
+
+      while (remaining.length > 0) {
+        let nearestId = null;
+        let nearestResult = null;
+        let minDist = Infinity;
+
+        // Cari titik antar terdekat dari posisi saat ini menggunakan Dijkstra
+        for (const targetId of remaining) {
+          const res = dijkstra(currentId, targetId);
+          if (res.distance < minDist) {
+            minDist = res.distance;
+            nearestId = targetId;
+            nearestResult = res;
+          }
+        }
+
+        // Pindah ke titik terdekat tersebut
+        segments.push({
+          from: currentId,
+          to: nearestId,
+          path: nearestResult.path,
+          distance: nearestResult.distance
+        });
+        totalDistance += nearestResult.distance;
+        visitOrder.push(nearestId);
+        currentId = nearestId;
+
+        // Hapus titik yang sudah dikunjungi dari daftar remaining
+        const idx = remaining.indexOf(nearestId);
+        remaining.splice(idx, 1);
+      }
+
+      return {
+        visitOrder,
+        segments,
+        totalDistance: Number(totalDistance.toFixed(2))
+      };
+    }
+
+    // =========================================================================
+    // 3. STATE APLIKASI & INISIALISASI PETA LEAFLET
+    // =========================================================================
+    let pickupNodeId = null;       // ID titik jemput (1 node)
+    let dropoffNodeIds = [];       // Array ID titik antar (>= 2 node)
+    const nodeMarkers = {};        // Menyimpan objek marker Leaflet tiap node
+    let routeLayerGroup = null;    // Layer khusus untuk garis rute aktif
+
+    // Inisialisasi Peta Leaflet fokus di area ITS / Surabaya Timur
+    const map = L.map('map', {
+      center: [-7.2810, 112.7915],
+      zoom: 14,
+      zoomControl: true
+    });
+
+    // Tile OpenStreetMap gratis
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Layer untuk garis rute (agar mudah dihapus saat ganti mode / reset)
+    routeLayerGroup = L.layerGroup().addTo(map);
+
+    // Gambar semua Edge (garis abu-abu + label bobot km di tengah)
+    EDGES.forEach(edge => {
+      const fromNode = nodeMap[edge.from];
+      const toNode = nodeMap[edge.to];
+
+      // Garis jalan dasar
+      L.polyline(
+        [[fromNode.lat, fromNode.lng], [toNode.lat, toNode.lng]],
+        { color: '#6b7280', weight: 3, opacity: 0.65 }
+      ).addTo(map);
+
+      // Titik tengah untuk label bobot jarak
+      const midLat = (fromNode.lat + toNode.lat) / 2;
+      const midLng = (fromNode.lng + toNode.lng) / 2;
+
+      L.marker([midLat, midLng], {
+        interactive: false,
+        icon: L.divIcon({
+          className: '',
+          html: `<div class="edge-weight-label">${edge.weight}</div>`,
+          iconSize: [28, 16],
+          iconAnchor: [14, 8]
+        })
+      }).addTo(map);
+    });
+
+    // Gambar semua Node (marker lingkaran putih berborder hitam + label nama)
+    NODES.forEach(node => {
+      const marker = L.marker([node.lat, node.lng], {
+        icon: createNodeIcon(node.name, '', '')
+      }).addTo(map);
+
+      marker.on('click', () => handleNodeClick(node.id));
+      nodeMarkers[node.id] = marker;
+    });
+
+    /**
+     * Membuat custom DivIcon untuk marker node
+     */
+    function createNodeIcon(name, roleClass, badgeText) {
+      return L.divIcon({
+        className: '',
+        html: `
+          <div class="node-marker-wrapper">
+            <div class="node-circle ${roleClass}">${badgeText}</div>
+            <div class="node-label">${name}</div>
+          </div>
+        `,
+        iconSize: [0, 0]
+      });
+    }
+
+    // =========================================================================
+    // 4. INTERAKSI PENGGUNA & UPDATE UI
+    // =========================================================================
+
+    const statusBar = document.getElementById('statusBar');
+    const btnSequential = document.getElementById('btnSequential');
+    const btnGreedy = document.getElementById('btnGreedy');
+    const btnCompare = document.getElementById('btnCompare');
+    const btnReset = document.getElementById('btnReset');
+    const resultPanel = document.getElementById('resultPanel');
+    const resultModeBadge = document.getElementById('resultModeBadge');
+    const resultContent = document.getElementById('resultContent');
+    const mapLegend = document.getElementById('mapLegend');
+    const legendSequential = document.getElementById('legendSequential');
+    const legendGreedy = document.getElementById('legendGreedy');
+
+    /**
+     * Menangani klik pada node di peta
+     */
+    function handleNodeClick(nodeId) {
+      // Jika mengklik titik jemput yang sudah dipilih -> batalkan titik jemput
+      if (pickupNodeId === nodeId) {
+        pickupNodeId = null;
+      }
+      // Jika mengklik titik antar yang sudah dipilih -> hapus dari daftar titik antar
+      else if (dropoffNodeIds.includes(nodeId)) {
+        dropoffNodeIds = dropoffNodeIds.filter(id => id !== nodeId);
+      }
+      // Jika belum ada titik jemput -> jadikan titik jemput
+      else if (pickupNodeId === null) {
+        pickupNodeId = nodeId;
+      }
+      // Selain itu -> tambahkan sebagai titik antar
+      else {
+        dropoffNodeIds.push(nodeId);
+      }
+
+      // Bersihkan garis rute sebelumnya karena pilihan titik berubah
+      clearRoutes();
+      refreshMarkersAndUI();
+    }
+
+    /**
+     * Memperbarui tampilan semua marker, status bar, dan status tombol
+     */
+    function refreshMarkersAndUI() {
+      NODES.forEach(node => {
+        let roleClass = '';
+        let badgeText = '';
+
+        if (node.id === pickupNodeId) {
+          roleClass = 'pickup';
+          badgeText = 'J';
+        } else {
+          const dropIdx = dropoffNodeIds.indexOf(node.id);
+          if (dropIdx !== -1) {
+            roleClass = 'dropoff';
+            badgeText = String(dropIdx + 1);
+          }
+        }
+
+        nodeMarkers[node.id].setIcon(createNodeIcon(node.name, roleClass, badgeText));
+      });
+
+      // Update Status Bar & Tombol
+      const ready = pickupNodeId !== null && dropoffNodeIds.length >= 2;
+      btnSequential.disabled = !ready;
+      btnGreedy.disabled = !ready;
+      btnCompare.disabled = !ready;
+
+      if (pickupNodeId === null && dropoffNodeIds.length === 0) {
+        statusBar.textContent = 'Belum ada titik dipilih. Silakan klik Titik Jemput di peta.';
+      } else if (pickupNodeId === null) {
+        statusBar.textContent = `Belum ada titik jemput (${dropoffNodeIds.length} titik antar dipilih). Klik 1 titik untuk Jemput.`;
+      } else if (dropoffNodeIds.length < 2) {
+        statusBar.textContent = `1 titik jemput, ${dropoffNodeIds.length} titik antar. Pilih minimal ${2 - dropoffNodeIds.length} titik antar lagi.`;
+      } else {
+        statusBar.textContent = `1 titik jemput, ${dropoffNodeIds.length} titik antar. Siap dijalankan!`;
+      }
+    }
+
+    /**
+     * Menghapus garis rute di peta dan menyembunyikan panel hasil
+     */
+    function clearRoutes() {
+      routeLayerGroup.clearLayers();
+      resultPanel.classList.add('hidden');
+      mapLegend.classList.add('hidden');
+      legendSequential.classList.add('hidden');
+      legendGreedy.classList.add('hidden');
+    }
+
+    /**
+     * Menggambar garis rute di peta Leaflet
+     */
+    function drawRouteOnMap(segments, color, dashed = false, weight = 6) {
+      const latlngs = [];
+      segments.forEach((seg, idx) => {
+        seg.path.forEach((nodeId, pIdx) => {
+          // Hindari duplikasi koordinat di sambungan antar segmen
+          if (idx > 0 && pIdx === 0) return;
+          const n = nodeMap[nodeId];
+          latlngs.push([n.lat, n.lng]);
+        });
+      });
+
+      L.polyline(latlngs, {
+        color: color,
+        weight: weight,
+        opacity: 0.9,
+        dashArray: dashed ? '10, 8' : null,
+        lineJoin: 'round'
+      }).addTo(routeLayerGroup);
+    }
+
+    /**
+     * Merender detail hasil untuk 1 mode (Sesuai Urutan atau Greedy)
+     */
+    function renderSingleResult(modeName, badgeBg, result) {
+      resultPanel.classList.remove('hidden');
+      resultModeBadge.textContent = modeName;
+      resultModeBadge.style.backgroundColor = badgeBg;
+
+      // Format urutan kunjungan
+      const orderHtml = result.visitOrder.map((id, idx) => {
+        const label = idx === 0 ? 'J' : idx;
+        const colorClass = idx === 0 ? 'bg-[#facc15] text-[#111]' : 'bg-[#ec4899] text-white';
+        return `
+          <span class="inline-flex items-center gap-1 bg-white border border-[#111] rounded px-1.5 py-0.5 text-xs font-semibold">
+            <span class="w-4 h-4 rounded-full ${colorClass} border border-[#111] inline-flex items-center justify-center text-[10px] font-bold">${label}</span>
+            ${nodeMap[id].name}
+          </span>
+        `;
+      }).join('<span class="mx-1 font-bold text-gray-500">→</span>');
+
+      // Format rincian tiap ruas
+      const segmentsHtml = result.segments.map((seg, idx) => {
+        const pathNames = seg.path.map(id => nodeMap[id].name).join(' → ');
+        return `
+          <li class="bg-[#fffdf5] border border-[#111] rounded p-2.5 text-xs">
+            <div class="flex items-center justify-between font-bold mb-1">
+              <span>Ruas ${idx + 1}: ${nodeMap[seg.from].name} → ${nodeMap[seg.to].name}</span>
+              <span class="bg-white border border-[#111] px-1.5 py-0.5 rounded">${seg.distance} km</span>
+            </div>
+            <div class="text-gray-600 text-[11px]">
+              Lewat: ${pathNames}
+            </div>
+          </li>
+        `;
+      }).join('');
+
+      resultContent.innerHTML = `
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">Urutan Kunjungan</div>
+          <div class="flex flex-wrap items-center gap-y-1.5">${orderHtml}</div>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">Rincian Jarak Tiap Ruas</div>
+          <ul class="space-y-2">${segmentsHtml}</ul>
+        </div>
+
+        <div class="bg-[#111] text-white rounded-md p-3.5 flex items-center justify-between">
+          <span class="font-bold text-sm">Jarak Total</span>
+          <span class="text-xl font-extrabold text-[#facc15]">${result.totalDistance} km</span>
+        </div>
+      `;
+    }
+
+    /**
+     * Merender hasil perbandingan side-by-side (Sesuai Urutan vs Greedy)
+     */
+    function renderCompareResult(seqRes, greedyRes) {
+      resultPanel.classList.remove('hidden');
+      resultModeBadge.textContent = 'Perbandingan';
+      resultModeBadge.style.backgroundColor = '#e0f2fe';
+
+      const diff = Number((seqRes.totalDistance - greedyRes.totalDistance).toFixed(2));
+      const percent = seqRes.totalDistance > 0
+        ? Number(((Math.abs(diff) / seqRes.totalDistance) * 100).toFixed(1))
+        : 0;
+
+      let summaryText = '';
+      if (diff > 0) {
+        summaryText = `Greedy lebih hemat <strong>${diff} km (${percent}%)</strong> dibanding Sesuai Urutan.`;
+      } else if (diff < 0) {
+        summaryText = `Sesuai Urutan lebih hemat <strong>${Math.abs(diff)} km (${percent}%)</strong> dibanding Greedy.`;
+      } else {
+        summaryText = `Keduanya menghasilkan jarak total yang <strong>sama persis (${seqRes.totalDistance} km)</strong>.`;
+      }
+
+      const formatOrder = (order) => order.map((id, i) => `${i === 0 ? 'J' : i}. ${nodeMap[id].name}`).join(' → ');
+
+      resultContent.innerHTML = `
+        <!-- Ringkasan Penghematan -->
+        <div class="bg-[#fef08a] border-2 border-[#111] rounded-md p-3 text-xs sm:text-sm">
+          ${summaryText}
+        </div>
+
+        <!-- Perbandingan Side-by-Side -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Kolom Sesuai Urutan -->
+          <div class="border-2 border-[#111] rounded-md p-3 bg-[#eff6ff]">
+            <div class="flex items-center gap-1.5 font-bold text-xs mb-1.5">
+              <span class="w-3 h-3 rounded-full bg-[#2563eb] inline-block"></span>
+              Sesuai Urutan
+            </div>
+            <div class="text-xl font-extrabold text-[#1d4ed8] mb-2">${seqRes.totalDistance} km</div>
+            <div class="text-[11px] text-gray-700 leading-snug">
+              <strong>Urutan:</strong><br/>${formatOrder(seqRes.visitOrder)}
+            </div>
+          </div>
+
+          <!-- Kolom Greedy -->
+          <div class="border-2 border-[#111] rounded-md p-3 bg-[#ecfdf5]">
+            <div class="flex items-center gap-1.5 font-bold text-xs mb-1.5">
+              <span class="w-3 h-3 rounded-full bg-[#059669] inline-block"></span>
+              Otomatis (Greedy)
+            </div>
+            <div class="text-xl font-extrabold text-[#047857] mb-2">${greedyRes.totalDistance} km</div>
+            <div class="text-[11px] text-gray-700 leading-snug">
+              <strong>Urutan:</strong><br/>${formatOrder(greedyRes.visitOrder)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. EVENT LISTENER TOMBOL
+    // =========================================================================
+
+    // Tombol: Sesuai Urutan
+    btnSequential.addEventListener('click', () => {
+      clearRoutes();
+      const res = calculateSequentialRoute(pickupNodeId, dropoffNodeIds);
+      drawRouteOnMap(res.segments, '#2563eb', false, 6);
+
+      mapLegend.classList.remove('hidden');
+      legendSequential.classList.remove('hidden');
+
+      renderSingleResult('Sesuai Urutan', '#facc15', res);
+    });
+
+    // Tombol: Otomatis (Greedy Algorithm)
+    btnGreedy.addEventListener('click', () => {
+      clearRoutes();
+      const res = calculateGreedyRoute(pickupNodeId, dropoffNodeIds);
+      drawRouteOnMap(res.segments, '#059669', false, 6);
+
+      mapLegend.classList.remove('hidden');
+      legendGreedy.classList.remove('hidden');
+
+      renderSingleResult('Otomatis (Greedy)', '#a7f3d0', res);
+    });
+
+    // Tombol: Bandingkan
+    btnCompare.addEventListener('click', () => {
+      clearRoutes();
+      const seqRes = calculateSequentialRoute(pickupNodeId, dropoffNodeIds);
+      const greedyRes = calculateGreedyRoute(pickupNodeId, dropoffNodeIds);
+
+      // Gambar kedua rute: Biru tebal di bawah, Hijau putus-putus di atas agar keduanya terlihat jelas
+      drawRouteOnMap(seqRes.segments, '#2563eb', false, 7);
+      drawRouteOnMap(greedyRes.segments, '#059669', true, 5);
+
+      mapLegend.classList.remove('hidden');
+      legendSequential.classList.remove('hidden');
+      legendGreedy.classList.remove('hidden');
+
+      renderCompareResult(seqRes, greedyRes);
+    });
+
+    // Tombol: Ulang (Reset)
+    btnReset.addEventListener('click', () => {
+      pickupNodeId = null;
+      dropoffNodeIds = [];
+      clearRoutes();
+      refreshMarkersAndUI();
+    });
+
+    // Modal Info Kode & Algoritma
+    const infoModal = document.getElementById('infoModal');
+    document.getElementById('btnInfoModal').addEventListener('click', () => {
+      infoModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      infoModal.classList.add('hidden');
+    });
+    infoModal.addEventListener('click', (e) => {
+      if (e.target === infoModal) infoModal.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
