@@ -156,12 +156,6 @@
         Satu titik jemput, beberapa titik antar. Bandingkan rute <strong>Sesuai Urutan</strong> vs <strong>Otomatis (Greedy Algorithm)</strong>.
       </p>
     </div>
-
-    <div class="flex items-center gap-2 self-start sm:self-center">
-      <button id="btnInfoModal" class="brutal-btn bg-white hover:bg-[#fef08a] px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
-        <span>📘</span> Info Kode &amp; Algoritma
-      </button>
-    </div>
   </header>
 
   <!-- ==================== KONTEN UTAMA (2 KOLOM) ==================== -->
@@ -216,21 +210,21 @@
         <ol class="space-y-2 text-xs sm:text-sm text-gray-800 mb-4">
           <li class="flex items-start gap-2.5">
             <span class="shrink-0 w-5 h-5 bg-[#facc15] border-2 border-[#111] rounded text-xs font-extrabold flex items-center justify-center mt-0.5">1</span>
-            <span>Klik <strong>1 tempat</strong> di peta sebagai <strong>Titik Jemput</strong>.</span>
+            <span>Klik <strong>satu tempat</strong> di peta sebagai <strong>Titik Jemput</strong>.</span>
           </li>
           <li class="flex items-start gap-2.5">
             <span class="shrink-0 w-5 h-5 bg-[#facc15] border-2 border-[#111] rounded text-xs font-extrabold flex items-center justify-center mt-0.5">2</span>
-            <span>Klik minimal <strong>2 tempat lain</strong> sebagai <strong>Titik Antar</strong>. Klik ulang untuk membatalkan.</span>
+            <span>Klik <strong>1 sampai 5 tempat lain</strong> sebagai <strong>Titik Antar</strong>. Klik ulang untuk membatalkan.</span>
           </li>
           <li class="flex items-start gap-2.5">
             <span class="shrink-0 w-5 h-5 bg-[#facc15] border-2 border-[#111] rounded text-xs font-extrabold flex items-center justify-center mt-0.5">3</span>
-            <span>Jalankan rute <strong>Sesuai Urutan</strong>, <strong>Otomatis (Greedy)</strong>, atau <strong>Bandingkan</strong> keduanya.</span>
+            <span>Jalankan rute <strong>Sesuai Urutan</strong>, <strong>Otomatis (Greedy Algorithm)</strong>, atau <strong>Bandingkan</strong>.</span>
           </li>
         </ol>
 
         <!-- Status Bar -->
         <div id="statusBar" class="bg-gray-100 border-2 border-[#111] rounded-md px-3 py-2.5 text-xs sm:text-sm font-semibold mb-4">
-          Belum ada titik dipilih. Silakan klik Titik Jemput di peta.
+          Pilih titik jemput di peta.
         </div>
 
         <!-- Tombol Aksi -->
@@ -270,84 +264,45 @@
     </aside>
   </main>
 
-  <!-- ==================== MODAL INFO KODE & ALGORITMA ==================== -->
-  <div id="infoModal" class="hidden fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4">
-    <div class="brutal-card max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 relative">
-      <div class="flex items-center justify-between border-b-2 border-[#111] pb-3 mb-4">
-        <h2 class="text-xl font-bold">📘 Ringkasan Struktur Data &amp; Algoritma</h2>
-        <button id="btnCloseModal" class="brutal-btn bg-[#facc15] px-2.5 py-1 text-xs">Tutup ✕</button>
-      </div>
-
-      <div class="space-y-4 text-sm text-gray-800 leading-relaxed">
-        <div class="bg-[#fffdf5] border-2 border-[#111] rounded-md p-3.5">
-          <h3 class="font-bold text-base mb-1">1. Weighted Undirected Graph (Adjacency List)</h3>
-          <p>
-            Peta Surabaya Timur direpresentasikan sebagai <strong>Graph berbobot tak berarah</strong> dengan <strong>14 Node</strong> (lokasi) dan <strong>21 Edge</strong> (ruas jalan dalam km). Disimpan dalam bentuk <em>Adjacency List</em> agar pencarian tetangga setiap node cepat dan hemat memori.
-          </p>
-        </div>
-
-        <div class="bg-[#eff6ff] border-2 border-[#111] rounded-md p-3.5">
-          <h3 class="font-bold text-base mb-1">2. Algoritma Dijkstra — <code>dijkstra(startId, endId)</code></h3>
-          <p>
-            Digunakan untuk mencari <strong>jalur terpendek (shortest path)</strong> dan jarak minimum antar dua node mana pun pada graph. Setiap perpindahan dari satu titik ke titik berikutnya selalu melewati rute jalan paling pendek hasil perhitungan Dijkstra.
-          </p>
-        </div>
-
-        <div class="bg-[#ecfdf5] border-2 border-[#111] rounded-md p-3.5">
-          <h3 class="font-bold text-base mb-1">3. Greedy Algorithm (Nearest Neighbor)</h3>
-          <p>
-            Pada mode <strong>Otomatis</strong>, urutan klik pengguna diabaikan. Mulai dari <strong>Titik Jemput</strong>, algoritma menghitung jarak Dijkstra ke semua titik antar yang belum dikunjungi, lalu <strong>selalu memilih titik paling dekat</strong> sebagai tujuan berikutnya. Proses diulang hingga semua titik antar terkunjungi.
-          </p>
-        </div>
-
-        <div class="text-xs text-gray-600 pt-1">
-          <strong>Stack:</strong> HTML5, Tailwind CSS, Vanilla JavaScript (tanpa framework berat), dan Leaflet.js + OpenStreetMap.
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== JAVASCRIPT (LOGIKA GRAPH, DIJKSTRA, GREEDY & PETA) ==================== -->
   <script>
     // =========================================================================
-    // 1. DATA GRAPH (14 NODE & 21 EDGE AREA SURABAYA TIMUR / ITS)
+    // 1. DATA GRAPH (14 NODE & 19 EDGE AREA SURABAYA TIMUR / ITS)
     // =========================================================================
     const NODES = [
-      { id: 'unair_c',   name: 'Kampus C Unair',   lat: -7.2672, lng: 112.7845 },
-      { id: 'rs_unair',  name: 'RS Unair',         lat: -7.2705, lng: 112.7830 },
-      { id: 'galaxy',    name: 'Galaxy Mall',      lat: -7.2756, lng: 112.7808 },
-      { id: 'asrama_hj', name: 'Asrama Haji',      lat: -7.2829, lng: 112.7785 },
-      { id: 'bundaran',  name: 'Bundaran ITS',     lat: -7.2775, lng: 112.7892 },
-      { id: 'pens',      name: 'PENS',             lat: -7.2764, lng: 112.7949 },
-      { id: 'pakuwon',   name: 'Pakuwon City',     lat: -7.2755, lng: 112.8058 },
-      { id: 'manarul',   name: 'Masjid Manarul',   lat: -7.2816, lng: 112.7924 },
-      { id: 'perpus',    name: 'Perpustakaan ITS', lat: -7.2812, lng: 112.7958 },
-      { id: 'tower2',    name: 'Tower 2 ITS',      lat: -7.2855, lng: 112.7945 },
-      { id: 'asrama_its',name: 'Asrama ITS',       lat: -7.2886, lng: 112.7893 },
-      { id: 'hangtuah',  name: 'Hang Tuah',        lat: -7.2923, lng: 112.7920 },
-      { id: 'keputih',   name: 'Pasar Keputih',    lat: -7.2889, lng: 112.7995 },
-      { id: 'terminal',  name: 'Term. Keputih',    lat: -7.2948, lng: 112.8022 }
+      { id: 'unair_c',    name: 'Kampus C Unair', lat: -7.2660, lng: 112.7850 },
+      { id: 'rs_unair',   name: 'RS Unair',       lat: -7.2705, lng: 112.7830 },
+      { id: 'galaxy',     name: 'Galaxy Mall',    lat: -7.2755, lng: 112.7800 },
+      { id: 'asrama_hj',  name: 'Asrama Haji',    lat: -7.2845, lng: 112.7765 },
+      { id: 'bundaran',   name: 'Bundaran ITS',   lat: -7.2795, lng: 112.7895 },
+      { id: 'pens',       name: 'PENS',           lat: -7.2760, lng: 112.7945 },
+      { id: 'pakuwon',    name: 'Pakuwon City',   lat: -7.2745, lng: 112.8080 },
+      { id: 'manarul',    name: 'Masjid Manarul', lat: -7.2840, lng: 112.7935 },
+      { id: 'perpus',     name: 'Perpustakaan',   lat: -7.2825, lng: 112.7965 },
+      { id: 'tower2',     name: 'Tower 2 ITS',    lat: -7.2870, lng: 112.7960 },
+      { id: 'asrama_its', name: 'Asrama ITS',     lat: -7.2915, lng: 112.7905 },
+      { id: 'keputih',    name: 'Pasar Keputih',  lat: -7.2920, lng: 112.8015 },
+      { id: 'hangtuah',   name: 'Hang Tuah',      lat: -7.2955, lng: 112.7945 },
+      { id: 'terminal',   name: 'Term. Keputih',  lat: -7.2995, lng: 112.8045 }
     ];
 
     const EDGES = [
-      { from: 'unair_c',    to: 'rs_unair',   weight: 0.6 },
-      { from: 'rs_unair',   to: 'galaxy',     weight: 1.2 },
-      { from: 'galaxy',     to: 'asrama_hj',  weight: 1.4 },
-      { from: 'galaxy',     to: 'bundaran',   weight: 1.5 },
+      { from: 'unair_c',    to: 'rs_unair',   weight: 1.6 },
+      { from: 'rs_unair',   to: 'galaxy',     weight: 1.6 },
+      { from: 'galaxy',     to: 'asrama_hj',  weight: 1.7 },
+      { from: 'galaxy',     to: 'bundaran',   weight: 2.1 },
       { from: 'asrama_hj',  to: 'bundaran',   weight: 1.8 },
-      { from: 'bundaran',   to: 'pens',       weight: 1.0 },
+      { from: 'bundaran',   to: 'pens',       weight: 1.3 },
       { from: 'bundaran',   to: 'manarul',    weight: 0.9 },
       { from: 'pens',       to: 'pakuwon',    weight: 1.6 },
-      { from: 'pens',       to: 'perpus',     weight: 0.9 },
-      { from: 'manarul',    to: 'perpus',     weight: 0.5 },
-      { from: 'manarul',    to: 'tower2',     weight: 0.7 },
-      { from: 'manarul',    to: 'asrama_its', weight: 1.1 },
-      { from: 'perpus',     to: 'tower2',     weight: 0.6 },
-      { from: 'perpus',     to: 'keputih',    weight: 1.3 },
-      { from: 'pakuwon',    to: 'keputih',    weight: 2.1 },
-      { from: 'tower2',     to: 'asrama_its', weight: 0.8 },
+      { from: 'pens',       to: 'perpus',     weight: 1.3 },
+      { from: 'pakuwon',    to: 'keputih',    weight: 2.4 },
+      { from: 'manarul',    to: 'tower2',     weight: 1.1 },
+      { from: 'manarul',    to: 'asrama_its', weight: 1.4 },
+      { from: 'perpus',     to: 'tower2',     weight: 1.4 },
+      { from: 'perpus',     to: 'keputih',    weight: 2.6 },
+      { from: 'tower2',     to: 'asrama_its', weight: 1.0 },
       { from: 'tower2',     to: 'hangtuah',   weight: 1.0 },
-      { from: 'tower2',     to: 'keputih',    weight: 0.9 },
       { from: 'asrama_its', to: 'hangtuah',   weight: 0.8 },
       { from: 'hangtuah',   to: 'keputih',    weight: 0.9 },
       { from: 'keputih',    to: 'terminal',   weight: 0.8 }
@@ -514,16 +469,16 @@
 
     // Inisialisasi Peta Leaflet fokus di area ITS / Surabaya Timur
     const map = L.map('map', {
-      center: [-7.2810, 112.7915],
+      center: [-7.2830, 112.7920],
       zoom: 14,
       zoomControl: true
     });
 
-    // Tile OpenStreetMap gratis
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-  maxZoom: 19,
-  attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-}).addTo(map);
+    // Tile Esri World Street Map (gratis tanpa API key dan tanpa error 403)
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Tiles &copy; Esri'
+    }).addTo(map);
 
     // Layer untuk garis rute (agar mudah dihapus saat ganti mode / reset)
     routeLayerGroup = L.layerGroup().addTo(map);
@@ -563,6 +518,10 @@
       marker.on('click', () => handleNodeClick(node.id));
       nodeMarkers[node.id] = marker;
     });
+
+    // Fokuskan peta secara otomatis agar semua 14 node terlihat pas di tengah
+    const allNodeCoords = NODES.map(n => [n.lat, n.lng]);
+    map.fitBounds(allNodeCoords, { padding: [45, 45] });
 
     /**
      * Membuat custom DivIcon untuk marker node
@@ -612,9 +571,11 @@
       else if (pickupNodeId === null) {
         pickupNodeId = nodeId;
       }
-      // Selain itu -> tambahkan sebagai titik antar
-      else {
+      // Selain itu -> tambahkan sebagai titik antar (maksimal 5 titik antar)
+      else if (dropoffNodeIds.length < 5) {
         dropoffNodeIds.push(nodeId);
+      } else {
+        return;
       }
 
       // Bersihkan garis rute sebelumnya karena pilihan titik berubah
@@ -645,19 +606,22 @@
       });
 
       // Update Status Bar & Tombol
-      const ready = pickupNodeId !== null && dropoffNodeIds.length >= 2;
-      btnSequential.disabled = !ready;
-      btnGreedy.disabled = !ready;
-      btnCompare.disabled = !ready;
+      const canRunSingle = pickupNodeId !== null && dropoffNodeIds.length >= 1;
+      const canCompare = pickupNodeId !== null && dropoffNodeIds.length >= 2;
+      btnSequential.disabled = !canRunSingle;
+      btnGreedy.disabled = !canRunSingle;
+      btnCompare.disabled = !canCompare;
 
       if (pickupNodeId === null && dropoffNodeIds.length === 0) {
-        statusBar.textContent = 'Belum ada titik dipilih. Silakan klik Titik Jemput di peta.';
+        statusBar.textContent = 'Pilih titik jemput di peta.';
       } else if (pickupNodeId === null) {
         statusBar.textContent = `Belum ada titik jemput (${dropoffNodeIds.length} titik antar dipilih). Klik 1 titik untuk Jemput.`;
-      } else if (dropoffNodeIds.length < 2) {
-        statusBar.textContent = `1 titik jemput, ${dropoffNodeIds.length} titik antar. Pilih minimal ${2 - dropoffNodeIds.length} titik antar lagi.`;
+      } else if (dropoffNodeIds.length === 0) {
+        statusBar.textContent = `Titik jemput: ${nodeMap[pickupNodeId].name}. Pilih 1–5 titik antar di peta.`;
+      } else if (dropoffNodeIds.length < 5) {
+        statusBar.textContent = `Jemput: ${nodeMap[pickupNodeId].name} • ${dropoffNodeIds.length} titik antar. Tambah lagi atau jalankan.`;
       } else {
-        statusBar.textContent = `1 titik jemput, ${dropoffNodeIds.length} titik antar. Siap dijalankan!`;
+        statusBar.textContent = `Jemput: ${nodeMap[pickupNodeId].name} • 5 titik antar (maksimal). Siap dijalankan!`;
       }
     }
 
@@ -859,18 +823,6 @@
       dropoffNodeIds = [];
       clearRoutes();
       refreshMarkersAndUI();
-    });
-
-    // Modal Info Kode & Algoritma
-    const infoModal = document.getElementById('infoModal');
-    document.getElementById('btnInfoModal').addEventListener('click', () => {
-      infoModal.classList.remove('hidden');
-    });
-    document.getElementById('btnCloseModal').addEventListener('click', () => {
-      infoModal.classList.add('hidden');
-    });
-    infoModal.addEventListener('click', (e) => {
-      if (e.target === infoModal) infoModal.classList.add('hidden');
     });
   </script>
 </body>
