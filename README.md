@@ -1,3 +1,5 @@
+
+
 # Proyek 2 — Aplikasi Navigasi Multi Tujuan
 
 **Mata Kuliah:** Struktur Data dan Analisa Algoritma 
@@ -24,3 +26,6 @@ Aplikasi web interaktif berbasis peta untuk mensimulasikan navigasi multi-tujuan
 ## Teknologi yang Digunakan
 * **HTML5, CSS3, JavaScript (Vanilla):** Single-page web app tanpa perlu proses *build* atau instalasi dependensi.
 * **Leaflet.js & Esri World Street Map:** Untuk rendering peta interaktif, marker node, dan garis rute (*polyline*).
+
+## Vidio Demo Aplikasi 
+* **https://youtu.be/mC3n6v0HQYU
