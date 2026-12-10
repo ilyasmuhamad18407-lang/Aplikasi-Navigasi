@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Proyek 2 — Aplikasi Navigasi Multi Lokasi</title>
+  <title>Aplikasi Navigasi Multi Tujuan — Surabaya Timur / ITS</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -16,45 +16,23 @@
 
   <style>
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #fffdf5;
-      color: #111111;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
     }
 
-    h1, h2, h3, .font-display {
-      font-family: 'Space Grotesk', sans-serif;
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
     }
-
-    .brutal-card {
-      background-color: #ffffff;
-      border: 2px solid #111111;
-      box-shadow: 4px 4px 0px #111111;
-      border-radius: 8px;
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
     }
-
-    .brutal-btn {
-      border: 2px solid #111111;
-      box-shadow: 3px 3px 0px #111111;
-      border-radius: 6px;
-      font-weight: 700;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-      cursor: pointer;
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
     }
-
-    .brutal-btn:hover:not(:disabled) {
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0px #111111;
-    }
-
-    .brutal-btn:active:not(:disabled) {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px #111111;
-    }
-
-    .brutal-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      box-shadow: 2px 2px 0px #555555;
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
     }
 
     .node-marker-wrapper {
@@ -63,203 +41,214 @@
       align-items: center;
       transform: translate(-50%, -50%);
       pointer-events: auto;
+      cursor: pointer;
     }
 
     .node-circle {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 9999px;
       background-color: #ffffff;
-      border: 2.5px solid #111111;
-      box-shadow: 2px 2px 0px #111111;
+      border: 2.5px solid #475569;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 12px;
-      color: #111111;
-      transition: transform 0.15s ease, background-color 0.15s ease;
+      font-weight: 700;
+      font-size: 11px;
+      color: #0f172a;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
     }
 
     .node-circle:hover {
-      transform: scale(1.15);
+      transform: scale(1.18);
+      border-color: #0f172a;
     }
 
     .node-circle.pickup {
-      background-color: #facc15;
-      color: #111111;
       width: 32px;
       height: 32px;
+      background-color: #10b981;
+      border: 2.5px solid #ffffff;
+      color: #ffffff;
       font-size: 13px;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3), 0 4px 10px rgba(16, 185, 129, 0.4);
     }
 
     .node-circle.dropoff {
-      background-color: #ec4899;
+      width: 30px;
+      height: 30px;
+      background-color: #4f46e5;
+      border: 2.5px solid #ffffff;
       color: #ffffff;
-      width: 32px;
-      height: 32px;
-      font-size: 13px;
+      font-size: 12px;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.25), 0 4px 10px rgba(79, 70, 229, 0.35);
     }
 
     .node-label {
-      margin-top: 3px;
-      background-color: rgba(255, 255, 255, 0.92);
-      border: 1.5px solid #111111;
-      border-radius: 4px;
-      padding: 1px 5px;
+      margin-top: 4px;
+      background-color: rgba(255, 255, 255, 0.94);
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 2px 6px;
       font-size: 10px;
-      font-weight: 700;
-      color: #111111;
+      font-weight: 600;
+      color: #0f172a;
       white-space: nowrap;
-      box-shadow: 1px 1px 0px #111111;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
       pointer-events: none;
     }
 
     .edge-weight-label {
-      background-color: #ffffff;
-      border: 1.5px solid #4b5563;
-      border-radius: 4px;
-      padding: 0px 4px;
+      background-color: rgba(255, 255, 255, 0.92);
+      border: 1px solid #cbd5e1;
+      border-radius: 9999px;
+      padding: 1px 6px;
       font-size: 10px;
-      font-weight: 700;
-      color: #374151;
+      font-weight: 600;
+      color: #475569;
       white-space: nowrap;
       text-align: center;
-      box-shadow: 1px 1px 0px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
 
     .leaflet-container {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       z-index: 1;
     }
   </style>
 </head>
-<body class="min-h-screen p-3 sm:p-5 md:p-6">
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
 
-  <header class="max-w-7xl mx-auto mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-    <div>
-      <span class="inline-block bg-[#facc15] border-2 border-[#111] shadow-[2px_2px_0_#111] px-2.5 py-0.5 text-xs font-extrabold rounded mb-2">
-        Struktur Data dan Analisa Algoritma (EC234303)
-      </span>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#111]">
-        Proyek 2 — Aplikasi Navigasi Multi Lokasi
-      </h1>
-      <p class="text-sm text-gray-700 mt-0.5">
-        Satu titik jemput, beberapa titik antar. Bandingkan rute <strong>Sesuai Urutan</strong> vs <strong>Otomatis (Greedy Algorithm)</strong>.
-      </p>
+  <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0 shadow-sm z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center text-white shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+          Navigasi Multi Tujuan
+        </h1>
+        <p class="text-xs text-slate-500">
+          Simulasi Rute Surabaya Timur / ITS • Dijkstra & Greedy
+        </p>
+      </div>
+    </div>
+
+    <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      <span>14 Lokasi • 21 Ruas Jalan</span>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  <main class="flex-1 flex flex-col lg:flex-row gap-4 p-3 sm:p-4 lg:overflow-hidden">
 
-    <section class="lg:col-span-8 brutal-card overflow-hidden relative">
-      <div class="bg-[#fffdf5] border-b-2 border-[#111] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-        <div class="flex items-center gap-3">
-          <span class="flex items-center gap-1.5">
-            <span class="w-4 h-4 rounded-full bg-[#facc15] border-2 border-[#111] inline-flex items-center justify-center text-[9px] font-bold">J</span>
-            Titik Jemput
-          </span>
-          <span class="flex items-center gap-1.5">
-            <span class="w-4 h-4 rounded-full bg-[#ec4899] border-2 border-[#111] text-white inline-flex items-center justify-center text-[9px] font-bold">1</span>
-            Titik Antar
-          </span>
-          <span class="flex items-center gap-1.5">
-            <span class="w-4 h-4 rounded-full bg-white border-2 border-[#111] inline-block"></span>
-            Lokasi (14 Node)
+    <aside class="w-full lg:w-[380px] shrink-0 flex flex-col gap-4 lg:h-full lg:overflow-y-auto custom-scroll pr-0 lg:pr-1">
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-900">Pengaturan Rute</h2>
+          <span id="counterBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+            0 / 5 Tujuan
           </span>
         </div>
-        <span class="text-gray-600">Area: Surabaya Timur / ITS</span>
-      </div>
 
-      <div id="map" class="w-full h-[460px] sm:h-[560px] lg:h-[620px]"></div>
-
-      <div id="mapLegend" class="hidden absolute bottom-4 left-4 z-[400] bg-white border-2 border-[#111] shadow-[3px_3px_0_#111] rounded-md px-3 py-2 text-xs space-y-1">
-        <div class="font-bold border-b border-gray-300 pb-1 mb-1">Legenda Rute</div>
-        <div id="legendSequential" class="hidden flex items-center gap-2">
-          <span class="w-6 h-1.5 bg-[#2563eb] inline-block rounded"></span>
-          <span>Sesuai Urutan</span>
-        </div>
-        <div id="legendGreedy" class="hidden flex items-center gap-2">
-          <span class="w-6 h-1.5 bg-[#059669] inline-block rounded border-b-2 border-dashed border-white"></span>
-          <span>Otomatis (Greedy)</span>
-        </div>
-      </div>
-    </section>
-
-    <aside class="lg:col-span-4 space-y-5">
-
-      <div class="brutal-card p-4 sm:p-5">
-        <h2 class="text-lg font-bold mb-3">Coba sendiri</h2>
-
-        <ol class="space-y-2 text-xs sm:text-sm text-gray-800 mb-4">
-          <li class="flex items-start gap-2.5">
-            <span class="shrink-0 w-5 h-5 bg-[#facc15] border-2 border-[#111] rounded text-xs font-extrabold flex items-center justify-center mt-0.5">1</span>
-            <span>Klik <strong>satu tempat</strong> di peta sebagai <strong>Titik Jemput</strong>.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="shrink-0 w-5 h-5 bg-[#facc15] border-2 border-[#111] rounded text-xs font-extrabold flex items-center justify-center mt-0.5">2</span>
-            <span>Klik <strong>1 sampai 5 tempat lain</strong> sebagai <strong>Titik Antar</strong>. Klik ulang untuk membatalkan.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="shrink-0 w-5 h-5 bg-[#facc15] border-2 border-[#111] rounded text-xs font-extrabold flex items-center justify-center mt-0.5">3</span>
-            <span>Jalankan rute <strong>Sesuai Urutan</strong>, <strong>Otomatis (Greedy Algorithm)</strong>, atau <strong>Bandingkan</strong>.</span>
-          </li>
-        </ol>
-
-        <div id="statusBar" class="bg-gray-100 border-2 border-[#111] rounded-md px-3 py-2.5 text-xs sm:text-sm font-semibold mb-4">
-          Pilih titik jemput di peta.
+        <div id="statusBar" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-600 font-medium mb-4">
+          Klik 1 lokasi di peta sebagai <strong class="text-emerald-600">Titik Jemput</strong>, lalu pilih 1–5 <strong class="text-indigo-600">Titik Antar</strong>.
         </div>
 
-        <div class="space-y-2.5">
-          <button id="btnSequential" disabled class="brutal-btn w-full bg-[#facc15] text-[#111] py-2.5 px-4 text-sm">
+        <div id="selectedPointsContainer" class="space-y-2 mb-4 hidden">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Titik Terpilih</div>
+          <div id="selectedPointsList" class="space-y-1.5"></div>
+        </div>
+
+        <div class="space-y-2">
+          <button id="btnSequential" disabled class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition shadow-sm flex items-center justify-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-white/80"></span>
             Sesuai Urutan
           </button>
 
-          <button id="btnGreedy" disabled class="brutal-btn w-full bg-white text-[#111] py-2.5 px-4 text-sm">
-            Otomatis (Greedy Algorithm)
+          <button id="btnGreedy" disabled class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition shadow-sm flex items-center justify-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-white/80"></span>
+            Otomatis (Greedy)
           </button>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <button id="btnCompare" disabled class="brutal-btn bg-[#e0f2fe] text-[#111] py-2 px-3 text-sm">
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btnCompare" disabled class="py-2 px-3 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 disabled:opacity-45 disabled:cursor-not-allowed transition">
               Bandingkan
             </button>
-            <button id="btnReset" class="brutal-btn bg-white hover:bg-red-50 text-[#111] py-2 px-3 text-sm">
+            <button id="btnReset" class="py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
               Ulang
             </button>
           </div>
         </div>
       </div>
 
-      <div id="resultPanel" class="hidden brutal-card p-4 sm:p-5">
+      <div id="resultPanel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
         <div class="flex items-center justify-between gap-2 mb-3">
-          <h2 class="text-lg font-bold">Hasil Rute</h2>
-          <span id="resultModeBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded border-2 border-[#111] bg-[#facc15]">
+          <h2 class="text-sm font-bold text-slate-900">Hasil Navigasi</h2>
+          <span id="resultModeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full">
             Mode
           </span>
         </div>
 
-        <div id="resultContent" class="space-y-4 text-sm"></div>
+        <div id="resultContent" class="space-y-4 text-xs"></div>
       </div>
 
     </aside>
+
+    <section class="flex-1 relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-h-[460px] lg:min-h-0">
+      <div id="map" class="w-full h-full min-h-[460px] lg:min-h-full"></div>
+
+      <div class="absolute top-3 right-3 z-[400] flex flex-wrap items-center justify-end gap-2 pointer-events-none">
+        <div class="bg-white/95 backdrop-blur-sm border border-slate-200 shadow-md rounded-full px-3.5 py-1.5 flex items-center gap-3 text-[11px] font-semibold text-slate-700 pointer-events-auto">
+          <span class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center text-[9px] font-bold">J</span>
+            Jemput
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-full bg-indigo-600 text-white inline-flex items-center justify-center text-[9px] font-bold">1</span>
+            Antar
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-white border-2 border-slate-500 inline-block"></span>
+            Lokasi
+          </span>
+        </div>
+
+        <div id="routeLegend" class="hidden bg-white/95 backdrop-blur-sm border border-slate-200 shadow-md rounded-full px-3.5 py-1.5 flex items-center gap-3 text-[11px] font-semibold text-slate-700 pointer-events-auto">
+          <span id="legendSequential" class="hidden flex items-center gap-1.5">
+            <span id="legendSeqLine" class="w-5 h-1 bg-indigo-600 rounded-full inline-block"></span>
+            Sesuai Urutan
+          </span>
+          <span id="legendGreedy" class="hidden flex items-center gap-1.5">
+            <span class="w-5 h-1 bg-emerald-500 rounded-full inline-block"></span>
+            Greedy
+          </span>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script>
     const NODES = [
-      { id: 'unair_c',    name: 'Kampus C Unair', lat: -7.2660, lng: 112.7850 },
-      { id: 'rs_unair',   name: 'RS Unair',       lat: -7.2705, lng: 112.7830 },
-      { id: 'galaxy',     name: 'Galaxy Mall',    lat: -7.2755, lng: 112.7800 },
-      { id: 'asrama_hj',  name: 'Asrama Haji',    lat: -7.2845, lng: 112.7765 },
-      { id: 'bundaran',   name: 'Bundaran ITS',   lat: -7.2795, lng: 112.7895 },
-      { id: 'pens',       name: 'PENS',           lat: -7.2760, lng: 112.7945 },
-      { id: 'pakuwon',    name: 'Pakuwon City',   lat: -7.2745, lng: 112.8080 },
-      { id: 'manarul',    name: 'Masjid Manarul', lat: -7.2840, lng: 112.7935 },
-      { id: 'perpus',     name: 'Perpustakaan',   lat: -7.2825, lng: 112.7965 },
-      { id: 'tower2',     name: 'Tower 2 ITS',    lat: -7.2870, lng: 112.7960 },
-      { id: 'asrama_its', name: 'Asrama ITS',     lat: -7.2915, lng: 112.7905 },
-      { id: 'keputih',    name: 'Pasar Keputih',  lat: -7.2920, lng: 112.8015 },
-      { id: 'hangtuah',   name: 'Hang Tuah',      lat: -7.2955, lng: 112.7945 },
-      { id: 'terminal',   name: 'Term. Keputih',  lat: -7.2995, lng: 112.8045 }
+      { id: 'unair_c',    name: 'Kampus C Unair',   lat: -7.2683, lng: 112.7845 },
+      { id: 'rs_unair',   name: 'RS Unair',         lat: -7.2704, lng: 112.7841 },
+      { id: 'galaxy',     name: 'Galaxy Mall',      lat: -7.2756, lng: 112.7809 },
+      { id: 'asrama_hj',  name: 'Asrama Haji',      lat: -7.2837, lng: 112.7782 },
+      { id: 'bundaran',   name: 'Bundaran ITS',     lat: -7.2797, lng: 112.7905 },
+      { id: 'pens',       name: 'PENS',             lat: -7.2758, lng: 112.7937 },
+      { id: 'pakuwon',    name: 'Pakuwon City',     lat: -7.2752, lng: 112.8065 },
+      { id: 'manarul',    name: 'Masjid Manarul',   lat: -7.2823, lng: 112.7931 },
+      { id: 'perpus',     name: 'Perpustakaan ITS', lat: -7.2817, lng: 112.7955 },
+      { id: 'tower2',     name: 'Tower 2 ITS',      lat: -7.2852, lng: 112.7954 },
+      { id: 'asrama_its', name: 'Asrama ITS',       lat: -7.2889, lng: 112.7902 },
+      { id: 'hangtuah',   name: 'Hang Tuah',        lat: -7.2923, lng: 112.7935 },
+      { id: 'keputih',    name: 'Pasar Keputih',    lat: -7.2888, lng: 112.8005 },
+      { id: 'terminal',   name: 'Term. Keputih',    lat: -7.2943, lng: 112.8025 }
     ];
 
     const EDGES = [
@@ -270,17 +259,17 @@
       { from: 'asrama_hj',  to: 'bundaran',   weight: 1.8 },
       { from: 'bundaran',   to: 'pens',       weight: 1.3 },
       { from: 'bundaran',   to: 'manarul',    weight: 0.9 },
-      { from: 'bundaran',   to: 'perpus',     weight: 1.5 },
       { from: 'pens',       to: 'pakuwon',    weight: 1.6 },
       { from: 'pens',       to: 'perpus',     weight: 1.3 },
-      { from: 'pakuwon',    to: 'keputih',    weight: 2.4 },
-      { from: 'perpus',     to: 'manarul',    weight: 0.7 },
+      { from: 'manarul',    to: 'perpus',     weight: 0.5 },
       { from: 'manarul',    to: 'tower2',     weight: 1.1 },
       { from: 'manarul',    to: 'asrama_its', weight: 1.4 },
       { from: 'perpus',     to: 'tower2',     weight: 1.4 },
       { from: 'perpus',     to: 'keputih',    weight: 2.6 },
+      { from: 'pakuwon',    to: 'keputih',    weight: 2.4 },
       { from: 'tower2',     to: 'asrama_its', weight: 1.0 },
       { from: 'tower2',     to: 'hangtuah',   weight: 1.0 },
+      { from: 'tower2',     to: 'keputih',    weight: 1.2 },
       { from: 'asrama_its', to: 'hangtuah',   weight: 0.8 },
       { from: 'hangtuah',   to: 'keputih',    weight: 0.9 },
       { from: 'keputih',    to: 'terminal',   weight: 0.8 }
@@ -418,7 +407,7 @@
     let routeLayerGroup = null;
 
     const map = L.map('map', {
-      center: [-7.2830, 112.7920],
+      center: [-7.2815, 112.7925],
       zoom: 14,
       zoomControl: true
     });
@@ -436,7 +425,7 @@
 
       L.polyline(
         [[fromNode.lat, fromNode.lng], [toNode.lat, toNode.lng]],
-        { color: '#6b7280', weight: 3, opacity: 0.65 }
+        { color: '#64748b', weight: 2.5, opacity: 0.45 }
       ).addTo(map);
 
       const midLat = (fromNode.lat + toNode.lat) / 2;
@@ -479,6 +468,9 @@
     }
 
     const statusBar = document.getElementById('statusBar');
+    const counterBadge = document.getElementById('counterBadge');
+    const selectedPointsContainer = document.getElementById('selectedPointsContainer');
+    const selectedPointsList = document.getElementById('selectedPointsList');
     const btnSequential = document.getElementById('btnSequential');
     const btnGreedy = document.getElementById('btnGreedy');
     const btnCompare = document.getElementById('btnCompare');
@@ -486,9 +478,10 @@
     const resultPanel = document.getElementById('resultPanel');
     const resultModeBadge = document.getElementById('resultModeBadge');
     const resultContent = document.getElementById('resultContent');
-    const mapLegend = document.getElementById('mapLegend');
+    const routeLegend = document.getElementById('routeLegend');
     const legendSequential = document.getElementById('legendSequential');
     const legendGreedy = document.getElementById('legendGreedy');
+    const legendSeqLine = document.getElementById('legendSeqLine');
 
     function handleNodeClick(nodeId) {
       if (pickupNodeId === nodeId) {
@@ -505,6 +498,43 @@
 
       clearRoutes();
       refreshMarkersAndUI();
+    }
+
+    function renderSelectedPointsList() {
+      if (pickupNodeId === null && dropoffNodeIds.length === 0) {
+        selectedPointsContainer.classList.add('hidden');
+        selectedPointsList.innerHTML = '';
+        return;
+      }
+
+      selectedPointsContainer.classList.remove('hidden');
+      let html = '';
+
+      if (pickupNodeId !== null) {
+        html += `
+          <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0">J</span>
+              <span class="text-xs font-semibold text-slate-800">${nodeMap[pickupNodeId].name}</span>
+            </div>
+            <button onclick="handleNodeClick('${pickupNodeId}')" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500 transition">Hapus</button>
+          </div>
+        `;
+      }
+
+      dropoffNodeIds.forEach((id, idx) => {
+        html += `
+          <div class="flex items-center justify-between bg-indigo-50/70 border border-indigo-200/80 rounded-xl px-3 py-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="text-xs font-semibold text-slate-800">${nodeMap[id].name}</span>
+            </div>
+            <button onclick="handleNodeClick('${id}')" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500 transition">Hapus</button>
+          </div>
+        `;
+      });
+
+      selectedPointsList.innerHTML = html;
     }
 
     function refreshMarkersAndUI() {
@@ -526,6 +556,9 @@
         nodeMarkers[node.id].setIcon(createNodeIcon(node.name, roleClass, badgeText));
       });
 
+      counterBadge.textContent = `${dropoffNodeIds.length} / 5 Tujuan`;
+      renderSelectedPointsList();
+
       const canRunSingle = pickupNodeId !== null && dropoffNodeIds.length >= 1;
       const canCompare = pickupNodeId !== null && dropoffNodeIds.length >= 2;
       btnSequential.disabled = !canRunSingle;
@@ -533,27 +566,27 @@
       btnCompare.disabled = !canCompare;
 
       if (pickupNodeId === null && dropoffNodeIds.length === 0) {
-        statusBar.textContent = 'Pilih titik jemput di peta.';
+        statusBar.innerHTML = 'Klik 1 lokasi di peta sebagai <strong class="text-emerald-600">Titik Jemput</strong>, lalu pilih 1–5 <strong class="text-indigo-600">Titik Antar</strong>.';
       } else if (pickupNodeId === null) {
-        statusBar.textContent = `Belum ada titik jemput (${dropoffNodeIds.length} titik antar dipilih). Klik 1 titik untuk Jemput.`;
+        statusBar.innerHTML = 'Pilih 1 lokasi di peta sebagai <strong class="text-emerald-600">Titik Jemput</strong> terlebih dahulu.';
       } else if (dropoffNodeIds.length === 0) {
-        statusBar.textContent = `Titik jemput: ${nodeMap[pickupNodeId].name}. Pilih 1–5 titik antar di peta.`;
+        statusBar.innerHTML = 'Titik jemput siap. Klik 1 hingga 5 lokasi lain sebagai <strong class="text-indigo-600">Titik Antar</strong>.';
       } else if (dropoffNodeIds.length < 5) {
-        statusBar.textContent = `Jemput: ${nodeMap[pickupNodeId].name} • ${dropoffNodeIds.length} titik antar. Tambah lagi atau jalankan.`;
+        statusBar.innerHTML = 'Rute siap dijalankan. Anda juga dapat menambah titik antar hingga maksimal 5 lokasi.';
       } else {
-        statusBar.textContent = `Jemput: ${nodeMap[pickupNodeId].name} • 5 titik antar (maksimal). Siap dijalankan!`;
+        statusBar.innerHTML = 'Batas maksimal 5 titik antar tercapai. Silakan jalankan atau bandingkan rute.';
       }
     }
 
     function clearRoutes() {
       routeLayerGroup.clearLayers();
       resultPanel.classList.add('hidden');
-      mapLegend.classList.add('hidden');
+      routeLegend.classList.add('hidden');
       legendSequential.classList.add('hidden');
       legendGreedy.classList.add('hidden');
     }
 
-    function drawRouteOnMap(segments, color, dashed = false, weight = 6) {
+    function drawRouteOnMap(segments, color, dashed = false, weight = 5) {
       const latlngs = [];
       segments.forEach((seg, idx) => {
         seg.path.forEach((nodeId, pIdx) => {
@@ -568,55 +601,59 @@
         weight: weight,
         opacity: 0.9,
         dashArray: dashed ? '10, 8' : null,
-        lineJoin: 'round'
+        lineJoin: 'round',
+        lineCap: 'round'
       }).addTo(routeLayerGroup);
     }
 
-    function renderSingleResult(modeName, badgeBg, result) {
+    function renderSingleResult(modeName, badgeClass, accentBg, result) {
       resultPanel.classList.remove('hidden');
       resultModeBadge.textContent = modeName;
-      resultModeBadge.style.backgroundColor = badgeBg;
+      resultModeBadge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeClass}`;
 
       const orderHtml = result.visitOrder.map((id, idx) => {
         const label = idx === 0 ? 'J' : idx;
-        const colorClass = idx === 0 ? 'bg-[#facc15] text-[#111]' : 'bg-[#ec4899] text-white';
+        const badgeColor = idx === 0 ? 'bg-emerald-500 text-white' : 'bg-indigo-600 text-white';
         return `
-          <span class="inline-flex items-center gap-1 bg-white border border-[#111] rounded px-1.5 py-0.5 text-xs font-semibold">
-            <span class="w-4 h-4 rounded-full ${colorClass} border border-[#111] inline-flex items-center justify-center text-[10px] font-bold">${label}</span>
+          <span class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-full pl-1 pr-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+            <span class="w-4 h-4 rounded-full ${badgeColor} inline-flex items-center justify-center text-[9px] font-bold">${label}</span>
             ${nodeMap[id].name}
           </span>
         `;
-      }).join('<span class="mx-1 font-bold text-gray-500">→</span>');
+      }).join('<span class="text-slate-400 font-bold">→</span>');
 
       const segmentsHtml = result.segments.map((seg, idx) => {
         const pathNames = seg.path.map(id => nodeMap[id].name).join(' → ');
         return `
-          <li class="bg-[#fffdf5] border border-[#111] rounded p-2.5 text-xs">
-            <div class="flex items-center justify-between font-bold mb-1">
-              <span>Ruas ${idx + 1}: ${nodeMap[seg.from].name} → ${nodeMap[seg.to].name}</span>
-              <span class="bg-white border border-[#111] px-1.5 py-0.5 rounded">${seg.distance} km</span>
+          <li class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2 font-semibold text-slate-800 mb-1">
+              <span>${idx + 1}. ${nodeMap[seg.from].name} → ${nodeMap[seg.to].name}</span>
+              <span class="shrink-0 bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-[11px] font-bold">${seg.distance} km</span>
             </div>
-            <div class="text-gray-600 text-[11px]">
-              Lewat: ${pathNames}
+            <div class="text-[11px] text-slate-500 leading-relaxed">
+              Jalur: ${pathNames}
             </div>
           </li>
         `;
       }).join('');
 
       resultContent.innerHTML = `
-        <div>
-          <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">Urutan Kunjungan</div>
-          <div class="flex flex-wrap items-center gap-y-1.5">${orderHtml}</div>
+        <div class="${accentBg} rounded-xl p-3.5 text-white flex items-center justify-between shadow-sm">
+          <div>
+            <div class="text-[11px] font-medium text-white/80">Total Jarak Tempuh</div>
+            <div class="text-xs font-semibold">${result.segments.length} Segmen Perjalanan</div>
+          </div>
+          <div class="text-2xl font-extrabold tracking-tight">${result.totalDistance} <span class="text-sm font-semibold">km</span></div>
         </div>
 
         <div>
-          <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">Rincian Jarak Tiap Ruas</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Urutan Kunjungan</div>
+          <div class="flex flex-wrap items-center gap-1.5">${orderHtml}</div>
+        </div>
+
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Rincian Tiap Ruas</div>
           <ul class="space-y-2">${segmentsHtml}</ul>
-        </div>
-
-        <div class="bg-[#111] text-white rounded-md p-3.5 flex items-center justify-between">
-          <span class="font-bold text-sm">Jarak Total</span>
-          <span class="text-xl font-extrabold text-[#facc15]">${result.totalDistance} km</span>
         </div>
       `;
     }
@@ -624,49 +661,66 @@
     function renderCompareResult(seqRes, greedyRes) {
       resultPanel.classList.remove('hidden');
       resultModeBadge.textContent = 'Perbandingan';
-      resultModeBadge.style.backgroundColor = '#e0f2fe';
+      resultModeBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700';
 
       const diff = Number((seqRes.totalDistance - greedyRes.totalDistance).toFixed(2));
       const percent = seqRes.totalDistance > 0
         ? Number(((Math.abs(diff) / seqRes.totalDistance) * 100).toFixed(1))
         : 0;
 
-      let summaryText = '';
+      let summaryHtml = '';
       if (diff > 0) {
-        summaryText = `Greedy lebih hemat <strong>${diff} km (${percent}%)</strong> dibanding Sesuai Urutan.`;
+        summaryHtml = `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-900">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 mb-0.5">Lebih Efisien</div>
+            <div class="text-xs font-medium">Algoritma Greedy menghemat <strong>${diff} km (${percent}%)</strong> dibanding rute Sesuai Urutan.</div>
+          </div>
+        `;
       } else if (diff < 0) {
-        summaryText = `Sesuai Urutan lebih hemat <strong>${Math.abs(diff)} km (${percent}%)</strong> dibanding Greedy.`;
+        summaryHtml = `
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-indigo-900">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-0.5">Urutan Manual Unggul</div>
+            <div class="text-xs font-medium">Rute Sesuai Urutan lebih hemat <strong>${Math.abs(diff)} km (${percent}%)</strong> dibanding Greedy.</div>
+          </div>
+        `;
       } else {
-        summaryText = `Keduanya menghasilkan jarak total yang <strong>sama persis (${seqRes.totalDistance} km)</strong>.`;
+        summaryHtml = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-800">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Hasil Seimbang</div>
+            <div class="text-xs font-medium">Kedua metode menghasilkan total jarak yang sama persis (<strong>${seqRes.totalDistance} km</strong>).</div>
+          </div>
+        `;
       }
 
       const formatOrder = (order) => order.map((id, i) => `${i === 0 ? 'J' : i}. ${nodeMap[id].name}`).join(' → ');
 
       resultContent.innerHTML = `
-        <div class="bg-[#fef08a] border-2 border-[#111] rounded-md p-3 text-xs sm:text-sm">
-          ${summaryText}
-        </div>
+        ${summaryHtml}
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="border-2 border-[#111] rounded-md p-3 bg-[#eff6ff]">
-            <div class="flex items-center gap-1.5 font-bold text-xs mb-1.5">
-              <span class="w-3 h-3 rounded-full bg-[#2563eb] inline-block"></span>
-              Sesuai Urutan
+        <div class="grid grid-cols-1 gap-2.5">
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="flex items-center gap-1.5 text-xs font-bold text-indigo-700">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                Sesuai Urutan
+              </span>
+              <span class="text-base font-extrabold text-indigo-700">${seqRes.totalDistance} km</span>
             </div>
-            <div class="text-xl font-extrabold text-[#1d4ed8] mb-2">${seqRes.totalDistance} km</div>
-            <div class="text-[11px] text-gray-700 leading-snug">
-              <strong>Urutan:</strong><br/>${formatOrder(seqRes.visitOrder)}
+            <div class="text-[11px] text-slate-600 leading-relaxed">
+              ${formatOrder(seqRes.visitOrder)}
             </div>
           </div>
 
-          <div class="border-2 border-[#111] rounded-md p-3 bg-[#ecfdf5]">
-            <div class="flex items-center gap-1.5 font-bold text-xs mb-1.5">
-              <span class="w-3 h-3 rounded-full bg-[#059669] inline-block"></span>
-              Otomatis (Greedy)
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                Otomatis (Greedy)
+              </span>
+              <span class="text-base font-extrabold text-emerald-700">${greedyRes.totalDistance} km</span>
             </div>
-            <div class="text-xl font-extrabold text-[#047857] mb-2">${greedyRes.totalDistance} km</div>
-            <div class="text-[11px] text-gray-700 leading-snug">
-              <strong>Urutan:</strong><br/>${formatOrder(greedyRes.visitOrder)}
+            <div class="text-[11px] text-slate-600 leading-relaxed">
+              ${formatOrder(greedyRes.visitOrder)}
             </div>
           </div>
         </div>
@@ -676,23 +730,24 @@
     btnSequential.addEventListener('click', () => {
       clearRoutes();
       const res = calculateSequentialRoute(pickupNodeId, dropoffNodeIds);
-      drawRouteOnMap(res.segments, '#2563eb', false, 6);
+      drawRouteOnMap(res.segments, '#4f46e5', false, 5.5);
 
-      mapLegend.classList.remove('hidden');
+      routeLegend.classList.remove('hidden');
       legendSequential.classList.remove('hidden');
+      legendSeqLine.className = 'w-5 h-1 bg-indigo-600 rounded-full inline-block';
 
-      renderSingleResult('Sesuai Urutan', '#facc15', res);
+      renderSingleResult('Sesuai Urutan', 'bg-indigo-100 text-indigo-700', 'bg-indigo-600', res);
     });
 
     btnGreedy.addEventListener('click', () => {
       clearRoutes();
       const res = calculateGreedyRoute(pickupNodeId, dropoffNodeIds);
-      drawRouteOnMap(res.segments, '#059669', false, 6);
+      drawRouteOnMap(res.segments, '#10b981', false, 5.5);
 
-      mapLegend.classList.remove('hidden');
+      routeLegend.classList.remove('hidden');
       legendGreedy.classList.remove('hidden');
 
-      renderSingleResult('Otomatis (Greedy)', '#a7f3d0', res);
+      renderSingleResult('Otomatis (Greedy)', 'bg-emerald-100 text-emerald-700', 'bg-emerald-600', res);
     });
 
     btnCompare.addEventListener('click', () => {
@@ -700,12 +755,13 @@
       const seqRes = calculateSequentialRoute(pickupNodeId, dropoffNodeIds);
       const greedyRes = calculateGreedyRoute(pickupNodeId, dropoffNodeIds);
 
-      drawRouteOnMap(seqRes.segments, '#2563eb', false, 7);
-      drawRouteOnMap(greedyRes.segments, '#059669', true, 5);
+      drawRouteOnMap(greedyRes.segments, '#10b981', false, 7);
+      drawRouteOnMap(seqRes.segments, '#4f46e5', true, 4);
 
-      mapLegend.classList.remove('hidden');
+      routeLegend.classList.remove('hidden');
       legendSequential.classList.remove('hidden');
       legendGreedy.classList.remove('hidden');
+      legendSeqLine.className = 'w-5 h-0 border-t-2 border-dashed border-indigo-600 inline-block';
 
       renderCompareResult(seqRes, greedyRes);
     });
